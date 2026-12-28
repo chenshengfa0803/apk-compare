@@ -180,7 +180,21 @@ def _tool(name):
 
 def _run(exe, *args, limit=1024 * 1024):
     """Capture SDK output without ever passing APK names to a shell."""
-    with subprocess.Popen([exe, *args], stdin=subprocess.DEVNULL,
+    command = [exe, *args]
+    flags = 0
+    if os.name == "nt":
+        flags = subprocess.CREATE_NO_WINDOW
+        # Android SDK supplies apksigner.bat. Invoke its JAR directly so even
+        # paths containing cmd.exe metacharacters remain literal arguments.
+        if Path(exe).suffix.lower() in {".cmd", ".bat"}:
+            jar = Path(exe).parent / "lib" / "apksigner.jar"
+            java = shutil.which("java.exe")
+            if not java and os.environ.get("JAVA_HOME"):
+                java = str(Path(os.environ["JAVA_HOME"]) / "bin" / "java.exe")
+            if not java or Path(exe).stem.lower() != "apksigner" or not jar.is_file():
+                raise ValueError("SDK tool unavailable")
+            command = [java, "-Dfile.encoding=UTF-8", "-jar", str(jar), *args]
+    with subprocess.Popen(command, creationflags=flags, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
         timer = threading.Timer(45, process.kill)
         timer.start()

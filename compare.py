@@ -40,6 +40,9 @@ def save(path, data, overwrite):
             tmp.close()
             if overwrite:
                 staging.replace(path)
+            elif os.name == "nt":
+                # Atomic and no overwrite on Windows, including FAT/exFAT volumes.
+                staging.rename(path)
             else:
                 os.link(staging, path)
         finally:
