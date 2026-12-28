@@ -1,12 +1,25 @@
 # APK Compare · 马甲包对比工具
 
-对比两个 Android APK，找出代码、素材、文案和权限的共性与差异，辅助判断两款应用是否存在换皮或马甲包嫌疑。支持 **macOS 桌面应用** 和 **Python 命令行**，可生成独立的中文 HTML 报告和 JSON 数据。
+对比两个 Android APK，找出代码、素材、文案和权限的共性与差异，辅助判断两款应用是否存在换皮或马甲包嫌疑。提供 **Windows 和 macOS 桌面版**，也支持 **Python 命令行**，可生成独立的中文 HTML 报告和 JSON 数据。
 
 所有分析都在本机进行。工具只读取安装包，不会安装、执行、修改或上传 APK。
 
+## 直接下载 v1.1.0
+
+| 系统 | 下载免安装压缩包 | 解压后使用 |
+| --- | --- | --- |
+| Windows 10 / 11，x64 | [下载 Windows 版 ZIP](https://github.com/chenshengfa0803/apk-compare/releases/download/v1.1.0/APK-Compare-Windows-x64.zip) | 双击 `APKCompare.exe` |
+| macOS 13 或更新版本，Apple 芯片 | [下载 Mac 版 ZIP](https://github.com/chenshengfa0803/apk-compare/releases/download/v1.1.0/APK-Compare-macOS-arm64.zip) | 将 `APK 对比.app` 拖到「应用程序」并打开 |
+
+两个版本都已包含分析引擎、图片匹配组件和两份示例，无须另装 Python。首次使用可以直接点「载入示例」和「开始对比」。查看[版本说明与全部下载文件](https://github.com/chenshengfa0803/apk-compare/releases/tag/v1.1.0)。
+
+Windows 版未进行代码签名，Mac 版采用本地签名，未经 Apple 公证。系统可能在首次运行时提示安全检查。请从上方仓库的正式发布页下载。
+
+如需验证 APK 签名，请安装 Android SDK Build Tools 和 Java。缺少这些工具时仍能进行核心对比，报告会标明相关限制。
+
 ## 快速体验
 
-下载或克隆仓库后，在项目根目录运行以下命令。核心分析需要 Python 3.9 或更高版本。
+桌面版可直接使用内置示例。使用命令行时，下载或克隆本仓库后，在项目根目录运行以下命令。核心分析需要 Python 3.9 或更高版本。
 
 ```bash
 python3 compare.py examples/tide.apk examples/harbor.apk --open
@@ -33,9 +46,15 @@ python3 compare.py examples/tide.apk examples/harbor.apk --open
 
 > **隐私提醒**　默认生成的报告含字符串原文。对外分享前请检查敏感信息，或关闭「列出全部字符串」后重新生成。命令行可使用 `--no-strings`。
 
-## macOS 桌面版 1.1.0
+## Windows 桌面版
 
-适用于搭载 Apple 芯片且运行 macOS 13 或更新版本的 Mac。首次从源码使用时，请先按[桌面版构建步骤](#构建-macos-桌面版)生成 `APK 对比.app`，再双击打开。应用内含分析引擎、报告模板及两份示例，运行时无须另外安装 Python 或 Pillow。
+1. 完整解压下载的 ZIP，双击 `APKCompare.exe`。将两个独立 APK 一起拖入窗口，也可分别点「选择文件」。点「交换」可调整 A、B 顺序。
+2. 选择报告位置和分析选项，点击「开始对比」或按 Ctrl + Enter。分析期间可取消。程序默认将结果保存在当前用户主目录下的 `APK 对比报告` 文件夹。
+3. 完成后，默认浏览器会打开本地 HTML 报告。点击「打开上次报告」可重新查看本次运行中生成的报告。点「报告文件夹」可查找以前保存的文件。
+
+## macOS 桌面版
+
+适用于搭载 Apple 芯片且运行 macOS 13 或更新版本的 Mac。直接解压上方的 Mac 版并打开 `APK 对比.app`。也可参照[构建步骤](#构建-macos-桌面版)从源码构建。
 
 1. 将两个完整的 APK 一起拖入任一卡片，或分别点按「选择文件」。可以先点击「载入示例」试用。
 2. 按需选择报告目录、字符串明细、近似图片匹配和额外 JSON 输出。点击「开始对比」或按 ⌘↩。分析过程中可以取消。
@@ -148,6 +167,19 @@ python3 -B -m unittest discover -v
 python3 tests/build_demo.py
 python3 compare.py examples/tide.apk examples/harbor.apk -o examples/report.html --force
 ```
+
+## 构建 Windows 桌面版
+
+在 Windows x64 上安装含 Tcl/Tk 的 64 位 CPython 3.12。在项目根目录的 PowerShell 窗口执行以下命令。
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --require-hashes --only-binary=:all: -r windows/requirements.txt
+.\.venv\Scripts\python.exe -B -m unittest discover -v
+.\.venv\Scripts\python.exe windows/build.py
+```
+
+脚本使用 PyInstaller 打包界面、分析引擎、报告模板及示例文件，然后在中文路径解压并启动应用，用内置示例核对 HTML、JSON、字符串统计、图片匹配和整改建议。通过后可在 `.build/release/APK-Compare-Windows-x64.zip` 找到压缩包。
 
 ## 构建 macOS 桌面版
 
