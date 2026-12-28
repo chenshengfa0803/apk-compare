@@ -1,0 +1,36 @@
+# 仅保留随附的两个合成安装包和示例报告
+*.apk
+*.apks
+*.aab
+*.xapk
+*.apk.idsig
+!examples/tide.apk
+!examples/harbor.apk
+reports/
+*.html
+!apkcompare/report.html
+!examples/report.html
+*.json
+
+# 本地构建及临时文件
+.build/
+*.app/
+*.dmg
+*.app.zip
+.DS_Store
+.qa/
+.demo-*/
+__pycache__/
+*.py[cod]
+.venv/
+
+# 本机配置与签名材料
+.env
+.env.*
+local.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.mobileprovision
